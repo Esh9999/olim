@@ -1,0 +1,28 @@
+@startuml
+actor Executor
+participant "TaskManagementFacade" as F
+participant "AuthorizationService" as A
+participant "CommandHistory" as H
+participant "ChangeStatusCommand" as C
+participant "TaskLifecycleService" as L
+participant "StateMachine" as SM
+participant "TaskRepo" as R
+participant "NotificationService" as N
+participant "EventBus" as EB
+participant "Subscriber" as S
+
+Executor -> F: change_status(task, IN_PROGRESS)
+F -> A: require(EXECUTOR, "change_status")
+F -> C: new(...)
+F -> H: do(C)
+H -> C: execute()
+C -> R: get(task)
+C -> L: change_status(task, IN_PROGRESS)
+L -> SM: can_transition(CREATED, IN_PROGRESS)?
+SM --> L: true
+L --> C: old_status=CREATED (task mutated)
+C -> R: update(task)
+F -> N: notify_status_changed(task, old, new)
+N -> EB: publish(TaskStatusChanged)
+EB -> S: handler(event)
+@enduml

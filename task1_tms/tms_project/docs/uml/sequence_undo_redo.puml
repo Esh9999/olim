@@ -1,0 +1,17 @@
+@startuml
+actor User
+participant "TaskManagementFacade" as F
+participant "CommandHistory" as H
+participant "Command" as C
+participant "TaskRepo" as R
+
+User -> F: undo()
+F -> H: undo()
+H -> C: undo()
+C -> R: revert changes
+
+User -> F: redo()
+F -> H: redo()
+H -> C: execute()
+C -> R: apply changes
+@enduml

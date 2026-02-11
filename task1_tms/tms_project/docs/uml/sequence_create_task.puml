@@ -1,0 +1,21 @@
+@startuml
+actor Manager
+participant "TaskManagementFacade" as F
+participant "AuthorizationService" as A
+participant "TaskBuilder" as B
+participant "TaskFactory" as TF
+participant "CommandHistory" as H
+participant "CreateTaskCommand" as C
+participant "TaskRepo" as R
+
+Manager -> F: create_task(...)
+F -> A: require(MANAGER, "create")
+F -> B: configure fields
+B -> TF: create(type,title,...)
+TF --> B: Task
+B --> F: Task
+F -> C: new(task)
+F -> H: do(C)
+H -> C: execute()
+C -> R: add(task)
+@enduml

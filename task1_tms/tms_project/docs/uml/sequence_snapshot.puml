@@ -1,0 +1,21 @@
+@startuml
+actor Admin
+participant "TaskManagementFacade" as F
+participant "AuthorizationService" as A
+participant "SnapshotManager" as S
+participant "TaskRepo" as R1
+participant "UserRepo" as R2
+
+Admin -> F: save_snapshot()
+F -> A: require(ADMIN, "snapshot")
+F -> S: save()
+S -> R1: read internal state
+S -> R2: read internal state
+S --> F: SystemMemento
+
+Admin -> F: restore_snapshot(memento)
+F -> A: require(ADMIN, "snapshot")
+F -> S: restore(memento)
+S -> R1: overwrite state
+S -> R2: overwrite state
+@enduml

@@ -1,0 +1,116 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "domain" {
+  enum Role { ADMIN; MANAGER; EXECUTOR }
+  enum TaskType { NORMAL; URGENT; RECURRING }
+  enum TaskStatus { CREATED; IN_PROGRESS; IN_REVIEW; DONE }
+
+  class User { +id; +name; +role }
+
+  interface ITask {
+    +get_status(): TaskStatus
+    +change_status(new: TaskStatus)
+    +get_assignee(): UUID?
+    +assign_to(user: UUID?)
+    +get_meta(): Dict
+    +set_meta(key, value)
+  }
+
+  class Task implements ITask {
+    +id
+    +title
+    +description
+    +task_type
+    +due_at
+    +assignee_id
+    +status
+    +meta
+  }
+
+  class StateMachine {
+    +can_transition(from: TaskStatus, to: TaskStatus): bool
+  }
+}
+
+package "patterns" {
+  class TaskFactory { +create(type, title, ...): Task }
+  class TaskBuilder { +title(); +description(); +due_at(); +assignee(); +recurrence_days(); +build(): Task }
+
+  class TaskDecorator implements ITask { -wrapped: ITask }
+  class PriorityDecorator extends TaskDecorator
+  class TagDecorator extends TaskDecorator
+  class LabelDecorator extends TaskDecorator
+
+  class EventBus { +subscribe(eventType, handler); +publish(event) }
+  class NotificationService { +notify_status_changed(...) }
+  class TaskStatusChanged { +task_id; +old_status; +new_status }
+
+  interface Command { +execute(); +undo() }
+  class CommandHistory { +do(cmd); +undo(); +redo() }
+  class CreateTaskCommand implements Command
+  class AssignTaskCommand implements Command
+  class ChangeStatusCommand implements Command
+  class DecorateTaskCommand implements Command
+
+  class SystemMemento { +tasks; +users }
+  class SnapshotManager { +save(): SystemMemento; +restore(m: SystemMemento) }
+
+  interface SortStrategy { +sort(tasks): List }
+  interface FilterStrategy { +apply(tasks): List }
+  class SortByStatus implements SortStrategy
+  class SortByDueDate implements SortStrategy
+  class FilterByStatus implements FilterStrategy
+  class FilterByAssignee implements FilterStrategy
+  class FilterByTag implements FilterStrategy
+}
+
+package "application" {
+  class AuthorizationService { +require(role: Role, action: str) }
+  class TaskLifecycleService { +change_status(task, new): oldStatus }
+  class TaskQueryService { +query(sort?, filter?): List<ITask> }
+
+  interface ITaskRepository
+  class InMemoryTaskRepository implements ITaskRepository
+  interface IUserRepository
+  class InMemoryUserRepository implements IUserRepository
+}
+
+package "facade" {
+  class TaskManagementFacade {
+    +create_task(...)
+    +assign_task(...)
+    +change_status(...)
+    +add_tag(...)
+    +undo(); +redo()
+    +save_snapshot(); +restore_snapshot()
+  }
+}
+
+TaskManagementFacade --> InMemoryTaskRepository
+TaskManagementFacade --> InMemoryUserRepository
+TaskManagementFacade --> AuthorizationService
+TaskManagementFacade --> TaskLifecycleService
+TaskManagementFacade --> TaskQueryService
+TaskManagementFacade --> CommandHistory
+TaskManagementFacade --> NotificationService
+TaskManagementFacade --> SnapshotManager
+TaskManagementFacade --> TaskFactory
+
+TaskLifecycleService --> StateMachine
+TaskBuilder --> TaskFactory
+NotificationService --> EventBus
+NotificationService ..> TaskStatusChanged
+CommandHistory o--> Command
+CreateTaskCommand --> ITaskRepository
+AssignTaskCommand --> ITaskRepository
+ChangeStatusCommand --> ITaskRepository
+ChangeStatusCommand --> TaskLifecycleService
+DecorateTaskCommand --> ITaskRepository
+
+TaskDecorator o--> ITask
+
+SnapshotManager --> SystemMemento
+SnapshotManager --> InMemoryTaskRepository
+SnapshotManager --> InMemoryUserRepository
+@enduml
