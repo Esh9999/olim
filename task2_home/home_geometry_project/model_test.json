@@ -1,0 +1,133 @@
+{
+  "image": {
+    "width": 312,
+    "height": 236,
+    "origin": "top-left",
+    "x_axis": "right",
+    "y_axis": "down"
+  },
+  "background": {
+    "type": "rectangle",
+    "x": 1,
+    "y": 0,
+    "width": 310,
+    "height": 235,
+    "fill": "yellow"
+  },
+  "facade": {
+    "type": "rectangle",
+    "bbox": [
+      34,
+      73,
+      259,
+      189
+    ],
+    "fill": "gray"
+  },
+  "roof": {
+    "type": "triangle",
+    "vertices": [
+      [
+        39,
+        73
+      ],
+      [
+        146,
+        27
+      ],
+      [
+        253,
+        73
+      ]
+    ],
+    "fill": "green"
+  },
+  "attic_window": {
+    "type": "circle",
+    "center": [
+      147.5,
+      51.5
+    ],
+    "radius": 7.5,
+    "fill": "white",
+    "stroke": "black"
+  },
+  "door": {
+    "type": "rectangle",
+    "bbox": [
+      54,
+      120,
+      88,
+      181
+    ],
+    "fill": "white"
+  },
+  "door_handle": {
+    "type": "rectangle",
+    "bbox": [
+      80,
+      153,
+      82,
+      156
+    ],
+    "fill": "black"
+  },
+  "windows": [
+    {
+      "type": "rectangle",
+      "bbox": [
+        131,
+        106,
+        160,
+        134
+      ],
+      "fill": "white",
+      "lines": [
+        {
+          "type": "segment",
+          "orientation": "horizontal",
+          "y": 113,
+          "x0": 132,
+          "x1": 160,
+          "color": "brown"
+        },
+        {
+          "type": "segment",
+          "orientation": "vertical",
+          "x": 145,
+          "y0": 113,
+          "y1": 134,
+          "color": "brown"
+        }
+      ]
+    },
+    {
+      "type": "rectangle",
+      "bbox": [
+        191,
+        105,
+        220,
+        133
+      ],
+      "fill": "white",
+      "lines": [
+        {
+          "type": "segment",
+          "orientation": "horizontal",
+          "y": 112,
+          "x0": 192,
+          "x1": 220,
+          "color": "brown"
+        },
+        {
+          "type": "segment",
+          "orientation": "vertical",
+          "x": 205,
+          "y0": 112,
+          "y1": 133,
+          "color": "brown"
+        }
+      ]
+    }
+  ]
+}
