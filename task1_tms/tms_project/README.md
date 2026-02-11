@@ -1,6 +1,5 @@
-# Task Management System (TMS) — Patterns demo
+# Task 1
 
-> В репозитории нет персональных данных; имена в примерах условные.
 
 ## Запуск
 
